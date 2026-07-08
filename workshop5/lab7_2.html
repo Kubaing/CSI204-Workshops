@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 7.2 - ระบบ JSON Export/Import</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f4f6f9; padding: 20px; }
+        .container { max-width: 600px; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: #28a745; color: white; }
+        button, .file-upload { padding: 10px 15px; margin-right: 5px; margin-top: 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .btn-export { background: #007bff; color: white; }
+        .btn-export:hover { background: #0056b3; }
+        .file-upload { background: #17a2b8; color: white; display: inline-block; }
+        .summary { margin-top: 15px; padding: 10px; background: #e9ecef; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align: center;">จัดการข้อมูลสินค้า</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>รหัสสินค้า</th>
+                <th>ชื่อสินค้า</th>
+                <th>ราคา (บาท)</th>
+            </tr>
+        </thead>
+        <tbody id="productTable">
+            </tbody>
+    </table>
+
+    <div class="summary" id="statsArea"></div>
+
+    <button class="btn-export" onclick="exportJSON()">⬇️ ส่งออกข้อมูล (Export JSON)</button>
+    <label class="file-upload">
+        ⬆️ นำเข้าข้อมูล (Import)
+        <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="importJSON(event)">
+    </label>
+</div>
+
+<script>
+    // 1. สร้าง Array Object เริ่มต้น
+    let products = [
+        { id: 1, name: "Smart Watch", price: 1500 },
+        { id: 2, name: "Wireless Bag", price: 1200 },
+        { id: 3, name: "Gaming Mouse", price: 800 },
+        { id: 4, name: "Mechanical Keyboard", price: 2500 }
+    ];
+
+    // ฟังก์ชันสำหรับอัปเดตหน้าจอ แสดงผลด้วย Array Methods ต่างๆ
+    function updateDisplay(dataArray) {
+        let tableBody = document.getElementById("productTable");
+        let html = "";
+        
+        // ใช้งาน forEach() เพื่อแสดงผล
+        dataArray.forEach(product => {
+            html += `<tr><td>${product.id}</td><td>${product.name}</td><td>${product.price.toLocaleString()}</td></tr>`;
+        });
+        tableBody.innerHTML = html;
+
+        // ใช้งาน map() เพื่อดึงเฉพาะชื่อสินค้า
+        let productNames = dataArray.map(p => p.name).join(", ");
+
+        // ใช้งาน filter() หากลุ่มสินค้าที่ราคาเกิน 1,000 บาท
+        let expensiveProducts = dataArray.filter(p => p.price > 1000).length;
+
+        // ใช้งาน reduce() เพื่อรวมมูลค่าสินค้าทั้งหมด
+        let totalValue = dataArray.reduce((sum, item) => sum + item.price, 0);
+
+        // แสดงสถิติ
+        document.getElementById("statsArea").innerHTML = `
+            <p><strong>สินค้าทั้งหมดมี:</strong> ${productNames}</p>
+            <p><strong>สินค้าที่ราคาแพงกว่า 1,000 บาท:</strong> มีจำนวน ${expensiveProducts} ชิ้น</p>
+            <p style="color:red;"><strong>มูลค่ารวมทั้งสิ้น:</strong> ${totalValue.toLocaleString()} บาท</p>
+        `;
+    }
+
+    // เรียกฟังก์ชันครั้งแรกตอนโหลดหน้า
+    window.onload = function() {
+        updateDisplay(products);
+    };
+
+    // 2. ฟังก์ชัน Export ข้อมูลเป็น JSON (ดาวน์โหลดไฟล์)
+    function exportJSON() {
+        // แปลง Object เป็น JSON string ด้วย JSON.stringify()
+        let jsonString = JSON.stringify(products, null, 2); 
+        
+        // สร้างไฟล์สำหรับดาวน์โหลด
+        let blob = new Blob([jsonString], { type: "application/json" });
+        let url = URL.createObjectURL(blob);
+        let a = document.createElement("a");
+        a.href = url;
+        a.download = "products_data.json"; // ชื่อไฟล์ที่จะได้
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // 3. ฟังก์ชัน Import ข้อมูลจากไฟล์ JSON
+    function importJSON(event) {
+        let file = event.target.files[0];
+        if (!file) return;
+
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                let jsonString = e.target.result;
+                // แปลง JSON string กลับเป็น Object ด้วย JSON.parse()
+                let importedData = JSON.parse(jsonString);
+                
+                products = importedData; // อัปเดตตัวแปรหลัก
+                updateDisplay(products); // อัปเดตตารางแสดงผลใหม่
+                alert("นำเข้าข้อมูลสำเร็จ!");
+            } catch (error) {
+                alert("เกิดข้อผิดพลาด: ไฟล์ JSON ไม่ถูกต้อง");
+            }
+        };
+        reader.readAsText(file);
+        
+        // ล้างค่า input file ให้สามารถเลือกไฟล์เดิมซ้ำได้ในครั้งถัดไป
+        event.target.value = "";
+    }
+</script>
+
+</body>
+</html>

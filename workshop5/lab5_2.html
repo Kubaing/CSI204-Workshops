@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 5.2 - ระบบคำนวณค่าส่ง (Dropdown)</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f4f6f9; }
+        .container { max-width: 400px; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin: auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, button { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        button { background: #28a745; color: white; border: none; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #218838; }
+        #summary { margin-top: 20px; padding: 15px; background: #e2e3e5; border-radius: 5px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align: center; color: #333;">คำนวณค่าจัดส่ง</h2>
+    
+    <div class="form-group">
+        <label for="itemPrice">ราคาสินค้ารวม (บาท):</label>
+        <input type="number" id="itemPrice" placeholder="กรอกราคาสินค้า" required>
+    </div>
+    
+    <div class="form-group">
+        <label for="shippingType">รูปแบบการจัดส่ง:</label>
+        <select id="shippingType">
+            <option value="50">EMS (50 บาท)</option>
+            <option value="30">ลงทะเบียน (30 บาท)</option>
+            <option value="15">ธรรมดา (15 บาท)</option>
+        </select>
+    </div>
+    
+    <button onclick="calculateShipping()">คำนวณยอดสุทธิ</button>
+    
+    <div id="summary"></div>
+</div>
+
+<script>
+    function calculateShipping() {
+        let itemPrice = parseFloat(document.getElementById("itemPrice").value);
+        
+        // ป้องกันกรณีผู้ใช้ไม่ได้กรอกตัวเลข
+        if (isNaN(itemPrice) || itemPrice <= 0) {
+            alert("กรุณากรอกราคาสินค้าให้ถูกต้อง");
+            return;
+        }
+
+        // ดึงค่าขนส่งจาก Dropdown
+        let shippingSelect = document.getElementById("shippingType");
+        let shippingCost = parseFloat(shippingSelect.value);
+        let shippingName = shippingSelect.options[shippingSelect.selectedIndex].text;
+        
+        let freeShippingNote = "";
+
+        // เพิ่มเงื่อนไขพิเศษ: ซื้อครบ 500 บาท ฟรีค่าจัดส่ง
+        if (itemPrice >= 500) {
+            shippingCost = 0;
+            freeShippingNote = "<span style='color: green;'>(ฟรีค่าจัดส่ง! เนื่องจากซื้อครบ 500 บาท)</span>";
+        }
+
+        // คำนวณยอดรวม (ราคาสินค้า + ค่าส่ง)
+        let totalAmount = itemPrice + shippingCost;
+
+        // แสดงผล
+        let summaryDiv = document.getElementById("summary");
+        summaryDiv.innerHTML = `
+            <p><strong>ราคาสินค้า:</strong> ${itemPrice.toLocaleString()} บาท</p>
+            <p><strong>ค่าจัดส่ง (${shippingName.split(' ')[0]}):</strong> ${shippingCost} บาท ${freeShippingNote}</p>
+            <hr>
+            <h3 style="color: #004aad;">รวมทั้งสิ้น: ${totalAmount.toLocaleString()} บาท</h3>
+        `;
+        summaryDiv.style.display = "block";
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 4.1b - Display LocalStorage</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; transition: 0.3s; }
+        .container { max-width: 400px; padding: 20px; border: 1px solid #ccc; border-radius: 5px; background-color: rgba(255, 255, 255, 0.9); }
+        button { padding: 10px; margin-top: 10px; cursor: pointer; }
+        
+        /* สร้าง Theme สีต่างๆ */
+        body.light { background-color: #ffffff; color: #000000; }
+        body.dark { background-color: #333333; color: #ffffff; }
+        body.blue { background-color: #e0f7fa; color: #006064; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>ข้อมูลของคุณ</h2>
+        <div id="displayArea">
+            <p>ยังไม่มีข้อมูลในระบบ</p>
+        </div>
+        
+        <button onclick="clearData()" style="background: red; color: white; border: none;">ล้างข้อมูล (Clear)</button>
+        <button onclick="window.location.href='lab4_1a.html'">กลับไปหน้าฟอร์ม</button>
+    </div>
+
+    <script>
+        // ทำงานทันทีเมื่อเปิดหน้าเว็บ
+        window.onload = function() {
+            loadData();
+        };
+
+        function loadData() {
+            // ดึงข้อมูลจาก localStorage
+            const savedData = localStorage.getItem('lab4_user');
+            
+            if (savedData) {
+                const user = JSON.parse(savedData);
+                
+                // แสดงข้อมูลบนหน้าเว็บ
+                document.getElementById('displayArea').innerHTML = `
+                    <p><strong>ชื่อ:</strong> ${user.name}</p>
+                    <p><strong>อีเมล:</strong> ${user.email}</p>
+                    <p><strong>เบอร์โทร:</strong> ${user.phone}</p>
+                    <p><strong>ธีมที่เลือก:</strong> ${user.theme}</p>
+                `;
+                
+                // นำ Theme ที่เลือกมาตั้งค่าให้กับ body
+                document.body.className = user.theme;
+            }
+        }
+
+        function clearData() {
+            // ลบข้อมูลออก
+            localStorage.removeItem('lab4_user');
+            
+            // รีเซ็ตหน้าเว็บ
+            document.getElementById('displayArea').innerHTML = '<p>ลบข้อมูลแล้ว</p>';
+            document.body.className = 'light';
+            alert('ลบข้อมูลเรียบร้อยแล้ว!');
+        }
+    </script>
+</body>
+</html>

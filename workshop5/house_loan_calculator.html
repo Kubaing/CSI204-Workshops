@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณสินเชื่อบ้าน (ลดต้นลดดอก)</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f0f2f5; padding: 20px; color: #333; }
+        .container { max-width: 800px; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin: auto; }
+        h2 { text-align: center; color: #0056b3; border-bottom: 2px solid #e0e0e0; padding-bottom: 15px; margin-bottom: 25px; }
+        
+        .form-row { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; }
+        .form-group { flex: 1; min-width: 250px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; color: #555; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        input[readonly] { background-color: #e9ecef; cursor: not-allowed; color: #666; font-weight: bold; }
+        
+        button { width: 100%; padding: 15px; background: #0056b3; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 18px; font-weight: bold; margin-top: 15px; transition: 0.3s; }
+        button:hover { background: #004494; }
+        
+        .summary-box { margin-top: 30px; background: #e6f2ff; padding: 20px; border-radius: 8px; border-left: 5px solid #0056b3; display: none; }
+        .summary-box h3 { margin-top: 0; color: #0056b3; }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .stat-item { background: white; padding: 15px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .stat-item span { display: block; font-size: 14px; color: #666; }
+        .stat-item strong { display: block; font-size: 20px; color: #d9534f; margin-top: 5px; }
+        
+        .table-container { max-height: 500px; overflow-y: auto; margin-top: 30px; border: 1px solid #ddd; border-radius: 8px; display: none; }
+        table { width: 100%; border-collapse: collapse; text-align: center; }
+        th, td { border: 1px solid #ddd; padding: 12px; }
+        th { background-color: #0056b3; color: white; position: sticky; top: 0; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>ระบบคำนวณสินเชื่อบ้าน (Mortgage Calculator)</h2>
+    
+    <form id="mortgageForm" onsubmit="calculateMortgage(event)">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="housePrice">1) ราคาบ้าน (บาท):</label>
+                <input type="number" id="housePrice" value="3000000" min="1" required oninput="updateLoanAmount()">
+            </div>
+            <div class="form-group">
+                <label for="downPayment">2) เงินดาวน์ (บาท):</label>
+                <input type="number" id="downPayment" value="300000" min="0" required oninput="updateLoanAmount()">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="loanAmount">3) วงเงินกู้สุทธิ (บาท): *คำนวณอัตโนมัติ</label>
+                <input type="number" id="loanAmount" value="2700000" readonly>
+            </div>
+            <div class="form-group">
+                <label for="interestRate">4) อัตราดอกเบี้ย (% ต่อปี):</label>
+                <input type="number" id="interestRate" step="0.01" value="5" min="0.1" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="years">5) ระยะเวลาผ่อน (ปี):</label>
+            <select id="years">
+                <option value="10">10 ปี</option>
+                <option value="20">20 ปี</option>
+                <option value="30" selected>30 ปี</option>
+            </select>
+        </div>
+        
+        <button type="submit">คำนวณสินเชื่อ</button>
+    </form>
+
+    <div class="summary-box" id="summaryBox">
+        <h3>ผลการคำนวณสินเชื่อ</h3>
+        <div class="summary-grid">
+            <div class="stat-item">
+                <span>จำนวนงวดทั้งหมด (เดือน)</span>
+                <strong id="resMonths" style="color:#0056b3;">0</strong>
+            </div>
+            <div class="stat-item">
+                <span>ค่างวดต่อเดือน (บาท)</span>
+                <strong id="resMonthlyPayment">0.00</strong>
+            </div>
+            <div class="stat-item">
+                <span>ดอกเบี้ยรวมทั้งสัญญา (บาท)</span>
+                <strong id="resTotalInterest" style="color:#f0ad4e;">0.00</strong>
+            </div>
+            <div class="stat-item">
+                <span>ยอดชำระรวมทั้งหมด (บาท)</span>
+                <strong id="resTotalPayment" style="color:#5cb85c;">0.00</strong>
+            </div>
+        </div>
+    </div>
+    
+    <div class="table-container" id="tableContainer">
+        <table id="amortizationTable">
+            <thead>
+                <tr>
+                    <th>งวดที่</th>
+                    <th>ค่างวด (บาท)</th>
+                    <th>เงินต้น (บาท)</th>
+                    <th>ดอกเบี้ย (บาท)</th>
+                    <th>ยอดคงเหลือ (บาท)</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // ฟังก์ชันคำนวณวงเงินกู้อัตโนมัติเมื่อพิมพ์ราคาบ้านหรือเงินดาวน์
+    function updateLoanAmount() {
+        let hp = parseFloat(document.getElementById("housePrice").value) || 0;
+        let dp = parseFloat(document.getElementById("downPayment").value) || 0;
+        
+        let loan = hp - dp;
+        // ป้องกันวงเงินติดลบ
+        document.getElementById("loanAmount").value = loan > 0 ? loan : 0;
+    }
+
+    // ฟังก์ชันหลักสำหรับคำนวณค่างวด
+    function calculateMortgage(event) {
+        event.preventDefault();
+
+        // 1. ดึงข้อมูลและทำ Validation
+        let housePrice = parseFloat(document.getElementById("housePrice").value);
+        let downPayment = parseFloat(document.getElementById("downPayment").value);
+        let loanAmount = parseFloat(document.getElementById("loanAmount").value);
+        let interestRateYearly = parseFloat(document.getElementById("interestRate").value);
+        let years = parseInt(document.getElementById("years").value);
+
+        if (downPayment >= housePrice) {
+            alert("ข้อผิดพลาด: เงินดาวน์ต้องน้อยกว่าราคาบ้าน");
+            return;
+        }
+        if (loanAmount <= 0) {
+            alert("ข้อผิดพลาด: วงเงินกู้ต้องมากกว่า 0");
+            return;
+        }
+
+        // 2. คำนวณตัวแปรหลัก
+        let months = years * 12;
+        let monthlyInterestRate = (interestRateYearly / 100) / 12;
+
+        // 3. คำนวณค่างวดแบบลดต้นลดดอก (PMT)
+        let monthlyPayment = (loanAmount * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, months)) / 
+                             (Math.pow(1 + monthlyInterestRate, months) - 1);
+
+        // 4. สร้างตารางผ่อนชำระ (Amortization Table)
+        let tableBody = document.getElementById("tableBody");
+        let html = "";
+        let remaining = loanAmount;
+        let totalInterest = 0;
+
+        for (let i = 1; i <= months; i++) {
+            let interestForMonth = remaining * monthlyInterestRate;
+            let principalForMonth = monthlyPayment - interestForMonth;
+            
+            remaining -= principalForMonth;
+            if (remaining < 0) remaining = 0; // ป้องกันเศษทศนิยมติดลบ
+            
+            totalInterest += interestForMonth;
+
+            html += `
+                <tr>
+                    <td>${i}</td>
+                    <td>${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>${principalForMonth.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>${interestForMonth.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>${remaining.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                </tr>
+            `;
+        }
+        tableBody.innerHTML = html;
+
+        // 5. แสดงผลสรุปด้านบน
+        let totalPayment = loanAmount + totalInterest;
+
+        document.getElementById("resMonths").innerText = months;
+        document.getElementById("resMonthlyPayment").innerText = monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById("resTotalInterest").innerText = totalInterest.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById("resTotalPayment").innerText = totalPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+        // แสดงกล่องผลลัพธ์และตาราง
+        document.getElementById("summaryBox").style.display = "block";
+        document.getElementById("tableContainer").style.display = "block";
+    }
+</script>
+
+</body>
+</html>

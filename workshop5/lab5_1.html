@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 5.1 - ระบบคำนวณราคาสินค้า (Checkbox)</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f9f9f9; }
+        .container { max-width: 500px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin: auto; }
+        .product-item { margin-bottom: 10px; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        button { margin-top: 15px; width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        #result { margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 5px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>เลือกซื้อสินค้า</h2>
+    <div id="productList"></div>
+    <button onclick="calculateTotal()">คำนวณราคารวม</button>
+    <div id="result"></div>
+</div>
+
+<script>
+    // 1. สร้าง Array Object จำลองข้อมูลสินค้า
+    const products = [
+        { id: "p1", name: "เสื้อยืดคอกลม", price: 200 },
+        { id: "p2", name: "กางเกงยีนส์", price: 600 },
+        { id: "p3", name: "รองเท้าผ้าใบ", price: 850 },
+        { id: "p4", name: "กระเป๋าเป้", price: 450 }
+    ];
+
+    // 2. แสดงรายการสินค้าพร้อม Checkbox อัตโนมัติเมื่อโหลดหน้า
+    window.onload = function() {
+        let html = "";
+        products.forEach(product => {
+            html += `
+                <div class="product-item">
+                    <input type="checkbox" id="${product.id}" value="${product.price}">
+                    <label for="${product.id}">${product.name} - ราคา ${product.price} บาท</label>
+                </div>
+            `;
+        });
+        document.getElementById("productList").innerHTML = html;
+    };
+
+    // 3. ฟังก์ชันคำนวณราคาและส่วนลด
+    function calculateTotal() {
+        let total = 0;
+        
+        // ดึง Checkbox ทั้งหมดมาวนลูปเช็คว่าอันไหนถูกติ๊กบ้าง
+        products.forEach(product => {
+            let checkbox = document.getElementById(product.id);
+            if (checkbox.checked) {
+                total += parseFloat(checkbox.value); // นำราคามาบวกเพิ่ม
+            }
+        });
+
+        // 4. เพิ่มเงื่อนไขส่วนลดด้วย if-else
+        let discount = 0;
+        let discountText = "ไม่มีส่วนลด";
+
+        if (total > 1000) {
+            discount = total * 0.15; // ลด 15%
+            discountText = "ส่วนลด 15% (ซื้อเกิน 1,000 บาท)";
+        } else if (total > 500) {
+            discount = total * 0.10; // ลด 10%
+            discountText = "ส่วนลด 10% (ซื้อเกิน 500 บาท)";
+        }
+
+        let netTotal = total - discount;
+
+        // 5. แสดงผลลัพธ์
+        let resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = `
+            <p><strong>ราคารวมเบื้องต้น:</strong> ${total.toLocaleString()} บาท</p>
+            <p style="color: red;"><strong>ส่วนลด (${discountText}):</strong> -${discount.toLocaleString()} บาท</p>
+            <hr>
+            <h3 style="color: green;">ยอดสุทธิที่ต้องชำระ: ${netTotal.toLocaleString()} บาท</h3>
+        `;
+        resultDiv.style.display = "block";
+    }
+</script>
+
+</body>
+</html>

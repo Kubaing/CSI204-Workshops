@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 8.2 - ระบบขายสินค้าและภาษี</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; padding: 20px; background-color: #f4f6f9; }
+        .container { max-width: 800px; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: #28a745; color: white; }
+        .summary-box { margin-top: 20px; border: 1px solid #ddd; padding: 15px; border-radius: 5px; background: #fafafa; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 16px; }
+        .total-row { font-size: 20px; font-weight: bold; color: #d9534f; border-top: 2px solid #ccc; padding-top: 10px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align: center;">สรุปรายการสั่งซื้อสินค้า</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>ลำดับ</th>
+                <th>ชื่อสินค้า</th>
+                <th>ราคาต่อหน่วย (บาท)</th>
+                <th>จำนวน (ชิ้น)</th>
+                <th>รวม (บาท)</th>
+            </tr>
+        </thead>
+        <tbody id="cartTable">
+            </tbody>
+    </table>
+
+    <div class="summary-box" id="summaryBox">
+        </div>
+</div>
+
+<script>
+    // 1. สร้าง Array สินค้า 5 รายการ
+    const products = [
+        { name: "Keyboard", price: 1280, qty: 2 },
+        { name: "Monitor", price: 4500, qty: 1 },
+        { name: "Mouse", price: 450, qty: 3 },
+        { name: "Speaker", price: 1500, qty: 1 },
+        { name: "Headphones", price: 2500, qty: 2 }
+    ];
+
+    window.onload = function() {
+        let tableBody = document.getElementById("cartTable");
+        let html = "";
+        let subTotal = 0;
+
+        // 2. ใช้ for loop ในการวนอ่าน Array เพื่อสร้างตาราง
+        for (let i = 0; i < products.length; i++) {
+            let itemTotal = products[i].price * products[i].qty;
+            subTotal += itemTotal; // เก็บยอดรวมก่อนหักส่วนลด
+
+            html += `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td style="text-align: left;">${products[i].name}</td>
+                    <td>${products[i].price.toLocaleString()}</td>
+                    <td>${products[i].qty}</td>
+                    <td>${itemTotal.toLocaleString()}</td>
+                </tr>
+            `;
+        }
+        tableBody.innerHTML = html;
+
+        // 3. คำนวณส่วนลดตามเงื่อนไข (>= 10,000 ลด 10%, >= 5,000 ลด 5%)
+        let discountPercent = 0;
+        if (subTotal >= 10000) {
+            discountPercent = 10;
+        } else if (subTotal >= 5000) {
+            discountPercent = 5;
+        }
+
+        let discountAmount = subTotal * (discountPercent / 100);
+        let afterDiscount = subTotal - discountAmount;
+
+        // 4. คำนวณ VAT 7%
+        let vatAmount = afterDiscount * 0.07;
+        
+        // 5. คำนวณยอดสุทธิ (Net Total)
+        let netTotal = afterDiscount + vatAmount;
+
+        // 6. แสดงผลสรุปด้านล่างตาราง
+        let summaryHTML = `
+            <div class="summary-row">
+                <span>ยอดรวมก่อนส่วนลด:</span>
+                <span>${subTotal.toLocaleString(undefined, {minimumFractionDigits: 2})} บาท</span>
+            </div>
+            <div class="summary-row" style="color: green;">
+                <span>ส่วนลด (${discountPercent}%):</span>
+                <span>- ${discountAmount.toLocaleString(undefined, {minimumFractionDigits: 2})} บาท</span>
+            </div>
+            <div class="summary-row">
+                <span>ยอดหลังหักส่วนลด:</span>
+                <span>${afterDiscount.toLocaleString(undefined, {minimumFractionDigits: 2})} บาท</span>
+            </div>
+            <div class="summary-row">
+                <span>ภาษีมูลค่าเพิ่ม (VAT 7%):</span>
+                <span>+ ${vatAmount.toLocaleString(undefined, {minimumFractionDigits: 2})} บาท</span>
+            </div>
+            <div class="summary-row total-row">
+                <span>ยอดสุทธิที่ต้องชำระ:</span>
+                <span>${netTotal.toLocaleString(undefined, {minimumFractionDigits: 2})} บาท</span>
+            </div>
+        `;
+        document.getElementById("summaryBox").innerHTML = summaryHTML;
+    };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 6.1 - ระบบแปลงหน่วย (Switch-Case)</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f4f6f9; padding: 20px; }
+        .container { max-width: 450px; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin: auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input, select, button { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; box-sizing: border-box; }
+        button { background: #004aad; color: white; border: none; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #003380; }
+        #result { margin-top: 20px; padding: 15px; background: #e2e3e5; border-radius: 5px; text-align: center; font-size: 18px; font-weight: bold; color: #004aad; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align: center;">ระบบแปลงหน่วย</h2>
+    
+    <div class="form-group">
+        <label for="inputValue">กรอกตัวเลขที่ต้องการแปลง:</label>
+        <input type="number" id="inputValue" placeholder="เช่น 10" required>
+    </div>
+    
+    <div class="form-group">
+        <label for="convertType">เลือกประเภทการแปลง:</label>
+        <select id="convertType">
+            <option value="kgToLb">กิโลกรัม (Kg) เป็น ปอนด์ (Lb)</option>
+            <option value="cToF">เซลเซียส (°C) เป็น ฟาเรนไฮต์ (°F)</option>
+            <option value="kmToMile">กิโลเมตร (Km) เป็น ไมล์ (Mile)</option>
+        </select>
+    </div>
+    
+    <button onclick="convert()">คำนวณการแปลงหน่วย</button>
+    
+    <div id="result"></div>
+</div>
+
+<script>
+    function convert() {
+        // ดึงค่าประเภทการแปลงและตัวเลขที่กรอก
+        let type = document.getElementById("convertType").value;
+        let value = parseFloat(document.getElementById("inputValue").value);
+        
+        if (isNaN(value)) {
+            alert("กรุณากรอกตัวเลข");
+            return;
+        }
+
+        let result = 0;
+        let resultText = "";
+
+        // ใช้ switch-case ในการเลือกสูตรตามที่ผู้ใช้เลือกใน Dropdown
+        switch(type) {
+            case "kgToLb":
+                result = value * 2.20462;
+                resultText = `${value} กิโลกรัม = ${result.toFixed(2)} ปอนด์`;
+                break;
+            case "cToF":
+                result = (value * 9/5) + 32;
+                resultText = `${value} องศาเซลเซียส = ${result.toFixed(2)} องศาฟาเรนไฮต์`;
+                break;
+            case "kmToMile":
+                result = value * 0.621371;
+                resultText = `${value} กิโลเมตร = ${result.toFixed(2)} ไมล์`;
+                break;
+            default:
+                resultText = "กรุณาเลือกประเภทการแปลงให้ถูกต้อง";
+        }
+
+        // แสดงผลลัพธ์
+        let resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = resultText;
+        resultDiv.style.display = "block";
+    }
+</script>
+
+</body>
+</html>

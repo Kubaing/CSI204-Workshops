@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 3.1 - ฟอร์มคำนวณสินเชื่อบ้าน</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f4f6f9; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #004aad; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #218838; }
+        #result { margin-top: 25px; padding: 15px; background: #e9ecef; border-radius: 5px; display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: right; }
+        th { background-color: #004aad; color: white; text-align: center; }
+        /* กำหนดให้ตารางเลื่อน Scroll ได้ถ้าข้อมูลยาวเกินไป */
+        .table-responsive { max-height: 400px; overflow-y: auto; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>คำนวณสินเชื่อบ้าน</h2>
+    
+    <form id="loanForm" onsubmit="calculateLoan(event)">
+        <div class="form-group">
+            <label for="salary">เงินเดือน (บาท):</label>
+            <input type="number" id="salary" placeholder="เช่น 30000" required>
+        </div>
+        <div class="form-group">
+            <label for="loanAmount">วงเงินกู้ที่ต้องการ (บาท):</label>
+            <input type="number" id="loanAmount" placeholder="เช่น 2500000" required>
+        </div>
+        <div class="form-group">
+            <label for="interestRate">อัตราดอกเบี้ย (% ต่อปี):</label>
+            <input type="number" id="interestRate" step="0.01" value="5" required>
+        </div>
+        <div class="form-group">
+            <label for="years">ระยะเวลาผ่อนชำระ (ปี):</label>
+            <input type="number" id="years" value="30" required>
+        </div>
+        
+        <button type="submit">คำนวณสินเชื่อ</button>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    function calculateLoan(event) {
+        event.preventDefault(); // ป้องกันหน้าเว็บรีเฟรช
+
+        // 1. ดึงค่าจากฟอร์มและแปลงเป็นตัวเลข
+        let salary = parseFloat(document.getElementById("salary").value);
+        let loanAmount = parseFloat(document.getElementById("loanAmount").value);
+        let interestRateYearly = parseFloat(document.getElementById("interestRate").value);
+        let years = parseInt(document.getElementById("years").value);
+
+        // 2. ตรวจสอบเงื่อนไข (Validation) วงเงินกู้สูงสุดไม่เกิน 200 เท่าของเงินเดือน
+        let maxLoan = salary * 200;
+        if (loanAmount > maxLoan) {
+            alert(`ไม่สามารถกู้ได้! วงเงินกู้สูงสุดของคุณคือ ${maxLoan.toLocaleString()} บาท (200 เท่าของเงินเดือน)`);
+            return; // หยุดการทำงานทันที
+        }
+
+        // 3. แปลงค่าสำหรับการคำนวณ
+        let interestRate = (interestRateYearly / 100) / 12; // ดอกเบี้ยต่อเดือน
+        let months = years * 12; // จำนวนงวดทั้งหมด
+
+        // 4. คำนวณค่างวดรายเดือนด้วยสูตร PMT
+        let monthlyPayment = (loanAmount * interestRate * Math.pow(1 + interestRate, months)) / (Math.pow(1 + interestRate, months) - 1);
+
+        // คำนวณยอดรวมและดอกเบี้ยรวม
+        let totalPayment = monthlyPayment * months;
+        let totalInterest = totalPayment - loanAmount;
+
+        // 5. สร้าง HTML สรุปผลลัพธ์ด้านบน
+        let resultHTML = `
+            <h3 style="color:#004aad; margin-top:0;">สรุปสินเชื่อบ้าน</h3>
+            <p><strong>วงเงินกู้:</strong> ${loanAmount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</p>
+            <p><strong>อัตราดอกเบี้ย:</strong> ${interestRateYearly.toFixed(2)}% ต่อปี</p>
+            <p><strong>ระยะเวลา:</strong> ${years} ปี (${months} งวด)</p>
+            <hr>
+            <p style="font-size: 18px; color: #d9534f;"><strong>ค่างวดต่อเดือน: ${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</strong></p>
+            <p><strong>ยอดชำระรวมทั้งสิ้น:</strong> ${totalPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</p>
+            <p><strong>ดอกเบี้ยรวม:</strong> ${totalInterest.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</p>
+        `;
+
+        // 6. สร้างตารางผ่อนชำระ (Amortization Table)
+        resultHTML += `<h4 style="margin-top:20px;">ตารางผ่อนชำระ (รายละเอียดแต่ละงวด)</h4>`;
+        resultHTML += `<div class="table-responsive"><table>
+            <tr><th>งวดที่</th><th>ค่างวด</th><th>ดอกเบี้ย</th><th>เงินต้น</th><th>คงเหลือ</th></tr>`;
+        
+        let remaining = loanAmount;
+        
+        for (let i = 1; i <= months; i++) {
+            let interestForMonth = remaining * interestRate;
+            let principalForMonth = monthlyPayment - interestForMonth;
+            remaining -= principalForMonth;
+            
+            // ป้องกันยอดคงเหลือติดลบจากเศษทศนิยมในงวดสุดท้าย
+            if (remaining < 0) remaining = 0;
+
+            resultHTML += `<tr>
+                <td style="text-align: center;">${i}</td>
+                <td>${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td>${interestForMonth.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td>${principalForMonth.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td>${remaining.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+            </tr>`;
+        }
+        
+        resultHTML += `</table></div>`;
+
+        // นำ HTML ที่สร้างเสร็จไปแสดงผล
+        let resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = resultHTML;
+        resultDiv.style.display = "block"; // แสดงกล่องผลลัพธ์
+    }
+</script>
+
+</body>
+</html>

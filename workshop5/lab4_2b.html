@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 4.2b - Cart (SessionStorage)</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        table { width: 100%; max-width: 500px; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+        th { background: #f4f4f4; }
+        .total { font-size: 18px; font-weight: bold; color: red; }
+    </style>
+</head>
+<body>
+    <h2>ตะกร้าสินค้าของคุณ</h2>
+    
+    <div id="cartContent"></div>
+    
+    <button onclick="clearCart()" style="padding: 10px; background: red; color: white; border: none; cursor: pointer;">ล้างตะกร้า (Clear)</button>
+    <br><br>
+    <a href="lab4_2a.html">กลับไปเลือกสินค้าเพิ่ม</a>
+
+    <script>
+        window.onload = function() {
+            displayCart();
+        };
+
+        function displayCart() {
+            let cart = JSON.parse(sessionStorage.getItem('myCart')) || [];
+            let html = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                document.getElementById('cartContent').innerHTML = '<p>ไม่มีสินค้าในตะกร้า</p>';
+                return;
+            }
+
+            html += `<table>
+                        <tr>
+                            <th>ลำดับ</th>
+                            <th>รายการสินค้า</th>
+                            <th>ราคา (บาท)</th>
+                        </tr>`;
+
+            cart.forEach((item, index) => {
+                html += `<tr>
+                            <td>${index + 1}</td>
+                            <td>${item.name}</td>
+                            <td>${item.price.toLocaleString()}</td>
+                         </tr>`;
+                total += item.price; // รวมราคา
+            });
+
+            html += `</table>`;
+            html += `<p class="total">ราคารวมทั้งสิ้น: ${total.toLocaleString()} บาท</p>`;
+
+            document.getElementById('cartContent').innerHTML = html;
+        }
+
+        function clearCart() {
+            sessionStorage.removeItem('myCart');
+            displayCart();
+        }
+    </script>
+</body>
+</html>

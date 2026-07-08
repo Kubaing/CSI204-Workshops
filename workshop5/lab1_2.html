@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 1.2 - Pseudocode Display</title>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            padding: 30px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #004aad;
+            border-bottom: 2px solid #004aad;
+            padding-bottom: 10px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 25px;
+        }
+        pre {
+            background-color: #212529;
+            color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Workshop #5 - Lab 1.2: การเขียน Pseudocode</h2>
+
+    <h3>1. Pseudocode สำหรับคำนวณพื้นที่วงกลม</h3>
+    <pre>
+BEGIN
+    INPUT radius
+    SET PI = 3.14159
+    SET area = PI * radius * radius
+    OUTPUT "Area of the circle is: " + area
+END</pre>
+
+    <h3>2. Pseudocode สำหรับคำนวณเกรด (คะแนน 0-100)</h3>
+    <pre>
+BEGIN
+    INPUT score
+    
+    IF score >= 80 THEN
+        OUTPUT "Grade A"
+    ELSE IF score >= 70 THEN
+        OUTPUT "Grade B"
+    ELSE IF score >= 60 THEN
+        OUTPUT "Grade C"
+    ELSE IF score >= 50 THEN
+        OUTPUT "Grade D"
+    ELSE
+        OUTPUT "Grade F"
+    END IF
+END</pre>
+
+    <h3>3. Pseudocode สำหรับหาค่าสูงสุดใน 3 จำนวน</h3>
+    <pre>
+BEGIN
+    INPUT num1, num2, num3
+    SET max = num1
+    
+    IF num2 > max THEN
+        SET max = num2
+    END IF
+    
+    IF num3 > max THEN
+        SET max = num3
+    END IF
+    
+    OUTPUT "Maximum value is: " + max
+END</pre>
+</div>
+
+</body>
+</html>

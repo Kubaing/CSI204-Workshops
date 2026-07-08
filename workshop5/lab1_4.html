@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 1.4 - Form Validation</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f4f6f9; padding: 20px; }
+        .form-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+        }
+        button { 
+            width: 100%;
+            padding: 10px 15px; 
+            background: #004aad; 
+            color: white; 
+            border: none; 
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer; 
+        }
+        button:hover { background: #003380; }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h2>ฟอร์มสมัครสมาชิก</h2>
+        <form id="registerForm" onsubmit="return validateForm(event)">
+            
+            <div class="form-group">
+                <label for="name">ชื่อ-สกุล:</label>
+                <input type="text" id="name" placeholder="กรอกชื่อ-สกุล">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">อีเมล:</label>
+                <input type="text" id="email" placeholder="example@email.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">เบอร์โทรศัพท์ (10 หลัก):</label>
+                <input type="text" id="phone" placeholder="08XXXXXXXX">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">รหัสผ่าน (ขั้นต่ำ 6 ตัวอักษร):</label>
+                <input type="password" id="password" placeholder="กรอกรหัสผ่าน">
+            </div>
+            
+            <button type="submit">สมัครสมาชิก</button>
+        </form>
+    </div>
+
+    <script>
+        function validateForm(event) {
+            // ป้องกันไม่ให้หน้าเว็บรีเฟรชเมื่อกด Submit
+            event.preventDefault(); 
+
+            // ดึงค่าจากฟิลด์ต่างๆ และตัดช่องว่าง (trim)
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+            let password = document.getElementById("password").value;
+            
+            let errors = [];
+
+            // ตรวจสอบชื่อ
+            if (name === "") {
+                errors.push("Please enter your name (กรุณากรอกชื่อ-สกุล)");
+            }
+            
+            // ตรวจสอบอีเมล (ต้องไม่ว่างเปล่า และต้องมีเครื่องหมาย @)
+            if (email === "" || !email.includes("@")) {
+                errors.push("Please enter a valid email address (กรุณากรอกอีเมลให้ถูกต้อง)");
+            }
+            
+            // ตรวจสอบเบอร์โทรศัพท์ (ต้องมี 10 ตัว และเป็นตัวเลข)
+            if (phone.length !== 10 || isNaN(phone)) {
+                errors.push("Please enter a valid 10-digit phone number (กรุณากรอกเบอร์โทรศัพท์ 10 หลัก)");
+            }
+            
+            // ตรวจสอบรหัสผ่าน (ต้องมีความยาวขั้นต่ำ 6 ตัวอักษร)
+            if (password.length < 6) {
+                errors.push("Password must be at least 6 characters long (รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร)");
+            }
+
+            // ถ้ามี Error เกิดขึ้น (ความยาวของ Array มากกว่า 0)
+            if (errors.length > 0) {
+                // แจ้งเตือนข้อผิดพลาดทั้งหมด โดยใช้ \n เพื่อขึ้นบรรทัดใหม่
+                alert(errors.join("\n"));
+                return false; // หยุดการทำงาน
+            }
+
+            // ถ้าข้อมูลถูกต้องทั้งหมด
+            alert("Registration successful!");
+            
+            // (ทางเลือกเสริม) สั่งล้างข้อมูลในฟอร์มเมื่อสมัครสำเร็จ
+            // document.getElementById("registerForm").reset();
+            
+            return true;
+        }
+    </script>
+</body>
+</html>

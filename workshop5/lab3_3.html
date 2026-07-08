@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 3.3 - ฟอร์มคำนวณค่าไฟฟ้า</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f4f6f9; padding: 20px; }
+        .container { max-width: 500px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #ff8c00; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #ff8c00; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #e07b00; }
+        #result { margin-top: 25px; padding: 15px; background: #fff3e6; border: 1px solid #ffcc80; border-radius: 5px; display: none; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px dashed #ccc; padding-bottom: 5px; }
+        .summary-total { display: flex; justify-content: space-between; margin-top: 15px; font-size: 18px; font-weight: bold; color: #d9534f; border-top: 2px solid #ccc; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>คำนวณค่าไฟฟ้าภายในบ้าน</h2>
+    
+    <form id="electricityForm" onsubmit="calculateElectricity(event)">
+        <div class="form-group">
+            <label for="prevUnit">เลขมิเตอร์เดือนที่แล้ว:</label>
+            <input type="number" id="prevUnit" placeholder="เช่น 1250" required>
+        </div>
+        <div class="form-group">
+            <label for="currentUnit">เลขมิเตอร์เดือนนี้:</label>
+            <input type="number" id="currentUnit" placeholder="เช่น 1500" required>
+        </div>
+        <div class="form-group">
+            <label for="ftRate">ค่า Ft ปัจจุบัน (บาท/หน่วย):</label>
+            <input type="number" id="ftRate" step="0.01" value="0.85" required>
+        </div>
+        
+        <button type="submit">คำนวณค่าไฟ</button>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    function calculateElectricity(event) {
+        event.preventDefault();
+
+        let prevUnit = parseFloat(document.getElementById("prevUnit").value);
+        let currentUnit = parseFloat(document.getElementById("currentUnit").value);
+        let ftRate = parseFloat(document.getElementById("ftRate").value);
+
+        // ตรวจสอบความถูกต้องเบื้องต้น
+        if (currentUnit < prevUnit) {
+            alert("ข้อผิดพลาด: เลขมิเตอร์เดือนนี้ต้องมากกว่าหรือเท่ากับเดือนที่แล้ว!");
+            return;
+        }
+
+        // 2. คำนวณหน่วยที่ใช้
+        let usedUnit = currentUnit - prevUnit;
+        let energyCost = 0;
+
+        // 3. คำนวณค่าไฟฟ้าตามอัตราก้าวหน้า (อิงตัวเลขจากโค้ดตัวอย่างของอาจารย์)
+        if (usedUnit <= 150) {
+            energyCost = usedUnit * 3.25;
+        } else if (usedUnit <= 400) {
+            energyCost = (150 * 3.25) + ((usedUnit - 150) * 4.22);
+        } else {
+            // กรณีเกิน 401 หน่วยขึ้นไป
+            energyCost = (150 * 3.25) + (250 * 4.22) + ((usedUnit - 400) * 4.42);
+        }
+
+        // 4. เพิ่มค่า Ft และภาษีมูลค่าเพิ่ม (VAT 7%)
+        let ftCost = usedUnit * ftRate;
+        let totalBeforeVat = energyCost + ftCost;
+        let vat = totalBeforeVat * 0.07;
+        let total = totalBeforeVat + vat;
+
+        // 5. แสดงรายละเอียดการคำนวณแยกเป็นส่วนๆ
+        let resultHTML = `
+            <h3 style="color:#ff8c00; margin-top:0; text-align:center;">สรุปค่าไฟฟ้า</h3>
+            <div class="summary-row">
+                <span>จำนวนหน่วยไฟฟ้าที่ใช้:</span>
+                <strong>${usedUnit} หน่วย</strong>
+            </div>
+            <div class="summary-row">
+                <span>ค่าพลังงานไฟฟ้า (ตามขั้นบันได):</span>
+                <span>${energyCost.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</span>
+            </div>
+            <div class="summary-row">
+                <span>ค่า Ft (${ftRate} บาท/หน่วย):</span>
+                <span>${ftCost.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</span>
+            </div>
+            <div class="summary-row" style="border-bottom: none;">
+                <span>รวมเงินค่าไฟฟ้าก่อนภาษี:</span>
+                <span>${totalBeforeVat.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</span>
+            </div>
+            <div class="summary-row">
+                <span>ภาษีมูลค่าเพิ่ม (VAT 7%):</span>
+                <span>${vat.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</span>
+            </div>
+            
+            <div class="summary-total">
+                <span>รวมเงินค่าไฟฟ้าทั้งสิ้น:</span>
+                <span>${total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</span>
+            </div>
+        `;
+
+        let resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = resultHTML;
+        resultDiv.style.display = "block";
+    }
+</script>
+
+</body>
+</html>

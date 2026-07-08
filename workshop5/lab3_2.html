@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 3.2 - ฟอร์มคำนวณค่างวดรถยนต์</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f4f6f9; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #004aad; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #0056b3; }
+        #result { margin-top: 25px; padding: 15px; background: #e9ecef; border-radius: 5px; display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; background: #fff; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
+        th { background-color: #007bff; color: white; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>คำนวณค่างวดรถยนต์</h2>
+    
+    <form id="carLoanForm" onsubmit="calculateCarLoan(event)">
+        <div class="form-group">
+            <label for="carPrice">ราคารถยนต์ (บาท):</label>
+            <input type="number" id="carPrice" placeholder="เช่น 800000" required>
+        </div>
+        <div class="form-group">
+            <label for="downPayment">เงินดาวน์ (บาท):</label>
+            <input type="number" id="downPayment" placeholder="เช่น 200000" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="interestRate">อัตราดอกเบี้ย (% ต่อปี):</label>
+            <input type="number" id="interestRate" step="0.01" value="2.5" placeholder="ประมาณ 2-5%" required>
+        </div>
+        <div class="form-group">
+            <label for="months">ระยะเวลาผ่อนชำระ (เดือน):</label>
+            <input type="number" id="months" value="60" placeholder="เช่น 48, 60, 72" required>
+        </div>
+        
+        <button type="submit">คำนวณค่างวดรถ</button>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    function calculateCarLoan(event) {
+        event.preventDefault();
+
+        // ดึงค่าจากฟอร์ม
+        let carPrice = parseFloat(document.getElementById("carPrice").value);
+        let downPayment = parseFloat(document.getElementById("downPayment").value);
+        let interestRateYearly = parseFloat(document.getElementById("interestRate").value);
+        let months = parseInt(document.getElementById("months").value);
+
+        // ตรวจสอบความถูกต้อง (Validation)
+        if (downPayment >= carPrice) {
+            alert("เงินดาวน์ต้องน้อยกว่าราคารถยนต์!");
+            return;
+        }
+
+        // คำนวณจำนวนเงินกู้สุทธิ (ยอดจัด)
+        let loanAmount = carPrice - downPayment;
+        
+        // 4. คำนวณค่างวดรายเดือน (ใช้สูตรเดียวกับสินเชื่อบ้านตามที่โจทย์สั่ง)
+        let interestRate = (interestRateYearly / 100) / 12; 
+        let monthlyPayment = (loanAmount * interestRate * Math.pow(1 + interestRate, months)) / (Math.pow(1 + interestRate, months) - 1);
+
+        // 5. แสดงสรุปการเงินทั้งหมด (ยอดรวม, ดอกเบี้ยรวม)
+        let totalPayment = monthlyPayment * months;
+        let totalInterest = totalPayment - loanAmount;
+
+        let resultHTML = `
+            <h3 style="color:#007bff; margin-top:0;">สรุปสินเชื่อรถยนต์</h3>
+            <p><strong>ราคารถ:</strong> ${carPrice.toLocaleString()} บาท</p>
+            <p><strong>หักเงินดาวน์:</strong> ${downPayment.toLocaleString()} บาท</p>
+            <p><strong>ยอดจัดสินเชื่อ (เงินกู้สุทธิ):</strong> ${loanAmount.toLocaleString()} บาท</p>
+            <p><strong>อัตราดอกเบี้ย:</strong> ${interestRateYearly.toFixed(2)}% ต่อปี</p>
+            <p><strong>ระยะเวลา:</strong> ${months} เดือน</p>
+            <hr>
+            <p style="font-size: 18px; color: #d9534f;"><strong>ค่างวดต่อเดือน: ${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</strong></p>
+            <p><strong>ยอดชำระรวมทั้งสิ้น:</strong> ${totalPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</p>
+            <p><strong>ดอกเบี้ยรวม:</strong> ${totalInterest.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</p>
+        `;
+
+        // 6. แสดงตารางผ่อนชำระแบบย่อ (แสดงทุกๆ 12 เดือน และงวดสุดท้าย)
+        resultHTML += `<h4 style="margin-top:20px;">ตารางผ่อนชำระ (สรุปยอดทุก 1 ปี / 12 เดือน)</h4>`;
+        resultHTML += `<table>
+            <tr><th style="text-align:center;">งวดที่</th><th>ค่างวด</th><th>ดอกเบี้ย</th><th>เงินต้น</th><th>คงเหลือ</th></tr>`;
+        
+        let remaining = loanAmount;
+        
+        // คำนวณเบื้องหลังทุกงวด แต่ดึงมาแสดงแค่บางงวด
+        for (let i = 1; i <= months; i++) {
+            let interestForMonth = remaining * interestRate;
+            let principalForMonth = monthlyPayment - interestForMonth;
+            remaining -= principalForMonth;
+            if (remaining < 0) remaining = 0;
+
+            // เลือกแสดงผลเฉพาะงวดที่เป็นรอบปี (หาร 12 ลงตัว) หรืองวดสุดท้าย
+            if (i % 12 === 0 || i === months) {
+                resultHTML += `<tr>
+                    <td style="text-align: center;">${i}</td>
+                    <td>${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>${interestForMonth.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>${principalForMonth.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>${remaining.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                </tr>`;
+            }
+        }
+        
+        resultHTML += `</table>`;
+
+        let resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = resultHTML;
+        resultDiv.style.display = "block";
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 1.5 - LocalStorage</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f4f6f9; padding: 20px; }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .form-container, .data-container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { 
+            width: 100%; padding: 10px; border: 1px solid #ccc; 
+            border-radius: 4px; box-sizing: border-box; 
+        }
+        button { 
+            padding: 10px 15px; background: #004aad; color: white; 
+            border: none; border-radius: 4px; font-size: 16px; cursor: pointer; 
+        }
+        button:hover { background: #003380; }
+        .btn-clear { background: #dc3545; width: 100%; margin-top: 10px; }
+        .btn-clear:hover { background: #c82333; }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 8px; }
+    </style>
+</head>
+<body onload="displayUsers()">
+
+    <div class="container">
+        <div class="form-container">
+            <h2>ฟอร์มสมัครสมาชิก (บันทึกลง LocalStorage)</h2>
+            <form id="registerForm" onsubmit="return validateForm(event)">
+                <div class="form-group">
+                    <label for="name">ชื่อ-สกุล:</label>
+                    <input type="text" id="name" placeholder="กรอกชื่อ-สกุล">
+                </div>
+                <div class="form-group">
+                    <label for="email">อีเมล:</label>
+                    <input type="email" id="email" placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="phone">เบอร์โทรศัพท์ (10 หลัก):</label>
+                    <input type="text" id="phone" placeholder="08XXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label for="password">รหัสผ่าน (ขั้นต่ำ 6 ตัวอักษร):</label>
+                    <input type="password" id="password" placeholder="กรอกรหัสผ่าน">
+                </div>
+                <button type="submit" style="width: 100%;">สมัครสมาชิก</button>
+            </form>
+        </div>
+
+        <div class="data-container">
+            <div id="userList"></div>
+            <button type="button" class="btn-clear" onclick="clearStorage()">ลบข้อมูลทั้งหมด</button>
+        </div>
+    </div>
+
+    <script>
+        // ฟังก์ชันตรวจสอบข้อมูล (นำมาจาก 1.4)
+        function validateForm(event) {
+            event.preventDefault(); 
+
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+            let password = document.getElementById("password").value;
+            
+            let errors = [];
+
+            if (name === "") errors.push("Please enter your name");
+            if (email === "" || !email.includes("@")) errors.push("Please enter a valid email address");
+            if (phone.length !== 10 || isNaN(phone)) errors.push("Please enter a valid 10-digit phone number");
+            if (password.length < 6) errors.push("Password must be at least 6 characters long");
+
+            if (errors.length > 0) {
+                alert(errors.join("\n"));
+                return false;
+            }
+
+            alert("Registration successful!");
+            
+            // เมื่อข้อมูลถูกต้อง ให้สร้าง Object และส่งไปบันทึก
+            let userData = {
+                name: name,
+                email: email,
+                phone: phone
+            };
+            
+            saveToLocalStorage(userData);
+            
+            // ล้างฟอร์มให้ว่างหลังจากกด submit สำเร็จ
+            document.getElementById("registerForm").reset();
+            return true;
+        }
+
+        // ฟังก์ชันบันทึกข้อมูลลง localStorage
+        function saveToLocalStorage(userData) {
+            // ดึงข้อมูลเดิมมาแปลงเป็น Array ก่อน ถ้าไม่มีให้เป็น Array ว่าง []
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            
+            // นำข้อมูลใหม่ต่อท้ายเข้าไปใน Array
+            users.push(userData);
+            
+            // แปลง Array กลับเป็น String แล้วบันทึกทับลงไป
+            localStorage.setItem("users", JSON.stringify(users));
+            
+            // เรียกฟังก์ชันแสดงผลเพื่อให้หน้าเว็บอัปเดตทันที
+            displayUsers();
+        }
+
+        // ฟังก์ชันแสดงข้อมูลบนหน้าเว็บ
+        function displayUsers() {
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            let html = "<h3>รายชื่อผู้ลงทะเบียน (Registered Users)</h3>";
+            
+            if (users.length === 0) {
+                html += "<p>ยังไม่มีข้อมูลในระบบ</p>";
+            } else {
+                html += "<ul>";
+                // วนลูป (Loop) นำข้อมูลแต่ละรายการมาสร้างเป็นแท็ก <li>
+                users.forEach((user, index) => {
+                    html += `<li><b>${index + 1}.</b> ${user.name} - ${user.email}</li>`;
+                });
+                html += "</ul>";
+            }
+            
+            // นำโค้ด HTML ที่ประกอบเสร็จแล้วไปแทรกใน <div> ที่เตรียมไว้
+            document.getElementById("userList").innerHTML = html;
+        }
+
+        // ฟังก์ชันล้างข้อมูล
+        function clearStorage() {
+            // ลบ Key ที่ชื่อ "users" ออกจากระบบ
+            localStorage.removeItem("users");
+            
+            // อัปเดตหน้าจอให้ว่างเปล่า
+            displayUsers();
+            
+            alert("Data cleared successfully!");
+        }
+    </script>
+</body>
+</html>

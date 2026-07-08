@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 7.1 - ระบบจัดการข้อมูลนักเรียน</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f4f6f9; padding: 20px; }
+        .container { max-width: 600px; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: #004aad; color: white; }
+        .summary { margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align: center;">ตารางข้อมูลนักเรียน</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>รหัส</th>
+                <th>ชื่อ-สกุล</th>
+                <th>คะแนนที่ได้</th>
+                <th>คะแนนเฉลี่ย</th>
+                <th>เกรด</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable">
+            </tbody>
+    </table>
+
+    <div class="summary" id="summaryArea">
+        </div>
+</div>
+
+<script>
+    // 1. สร้าง Array Object ข้อมูลนักเรียน (บางคนอาจมีคะแนนหลายช่องใน Array)
+    const students = [
+        { id: "S01", name: "สมชาย ใจดี", scores: [80, 90], grade: "A" },
+        { id: "S02", name: "สมหญิง รักเรียน", scores: [70, 75], grade: "B" },
+        { id: "S03", name: "วิชัย เก่งกล้า", scores: [95, 85], grade: "A" },
+        { id: "S04", name: "มานะ อดทน", scores: [60, 50], grade: "D" }
+    ];
+
+    window.onload = function() {
+        // 2. ใช้ map() สร้างแถวตารางข้อมูลนักเรียน
+        let tableRows = students.map(student => {
+            // คำนวณคะแนนเฉลี่ยของนักเรียนแต่ละคนด้วย reduce()
+            let avgScore = student.scores.reduce((sum, score) => sum + score, 0) / student.scores.length;
+            
+            return `
+                <tr>
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.scores.join(", ")}</td>
+                    <td>${avgScore.toFixed(2)}</td>
+                    <td style="font-weight:bold; color: ${student.grade === 'A' ? 'green' : 'black'};">${student.grade}</td>
+                </tr>
+            `;
+        });
+
+        // นำ HTML ที่ได้จาก map (ซึ่งเป็น Array) มารวมเป็นข้อความเดียวด้วย join("")
+        document.getElementById("studentTable").innerHTML = tableRows.join("");
+
+        // 3. หาคนที่ได้เกรด A ด้วย filter()
+        let gradeA_Students = students.filter(student => student.grade === "A");
+        let gradeA_Names = gradeA_Students.map(s => s.name).join(", ");
+
+        // 4. คำนวณคะแนนรวมของทุกคนเพื่อหาค่าเฉลี่ยรวมของห้อง
+        let totalClassScore = students.reduce((sum, student) => {
+            let studentTotal = student.scores.reduce((a, b) => a + b, 0);
+            return sum + studentTotal;
+        }, 0);
+        
+        let totalScoreCount = students.reduce((count, student) => count + student.scores.length, 0);
+        let classAverage = totalClassScore / totalScoreCount;
+
+        // แสดงผลสรุป
+        document.getElementById("summaryArea").innerHTML = `
+            <p><strong>คะแนนเฉลี่ยรวมของห้อง:</strong> ${classAverage.toFixed(2)} คะแนน</p>
+            <p><strong>นักเรียนที่ได้เกรด A มี ${gradeA_Students.length} คน ได้แก่:</strong> ${gradeA_Names}</p>
+        `;
+    };
+</script>
+
+</body>
+</html>

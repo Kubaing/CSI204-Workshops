@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 8.1 - ตารางผ่อนชำระ (For Loop)</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; padding: 20px; background-color: #f4f6f9; }
+        .container { max-width: 700px; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin: auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #004aad; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; text-align: center; }
+        th, td { border: 1px solid #ddd; padding: 10px; }
+        th { background-color: #004aad; color: white; }
+        .table-container { max-height: 400px; overflow-y: auto; margin-top: 20px; }
+        #summary { margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 5px; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align: center;">ระบบคำนวณสินเชื่อและตารางผ่อนชำระ</h2>
+    
+    <div class="form-group">
+        <label for="loanAmount">จำนวนเงินกู้ (บาท):</label>
+        <input type="number" id="loanAmount" value="100000">
+    </div>
+    <div class="form-group">
+        <label for="interestRate">อัตราดอกเบี้ย (% ต่อปี):</label>
+        <input type="number" id="interestRate" step="0.01" value="5">
+    </div>
+    <div class="form-group">
+        <label for="months">ระยะเวลาผ่อนชำระ (เดือน):</label>
+        <input type="number" id="months" value="24">
+    </div>
+    
+    <button onclick="generateAmortizationTable()">สร้างตารางผ่อนชำระ</button>
+    
+    <div id="summary"></div>
+    
+    <div class="table-container">
+        <table id="amortizationTable">
+            </table>
+    </div>
+</div>
+
+<script>
+    function generateAmortizationTable() {
+        let loanAmount = parseFloat(document.getElementById("loanAmount").value);
+        let interestRate = parseFloat(document.getElementById("interestRate").value) / 100 / 12;
+        let months = parseInt(document.getElementById("months").value);
+
+        // คำนวณค่างวดต่อเดือน
+        let monthlyPayment = (loanAmount * interestRate * Math.pow(1 + interestRate, months)) / (Math.pow(1 + interestRate, months) - 1);
+
+        // สร้างหัวตาราง
+        let tableHTML = `<tr><th>งวดที่</th><th>ค่างวด</th><th>ดอกเบี้ย</th><th>เงินต้น</th><th>คงเหลือ</th></tr>`;
+        
+        let remaining = loanAmount;
+        let totalInterest = 0;
+
+        // ใช้งาน For Loop เพื่อสร้างตารางแต่ละงวด
+        for (let i = 1; i <= months; i++) {
+            let interest = remaining * interestRate;
+            let principal = monthlyPayment - interest;
+            remaining -= principal;
+            totalInterest += interest;
+
+            tableHTML += `
+                <tr>
+                    <td>${i}</td>
+                    <td>${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>${interest.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>${principal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>${Math.max(0, remaining).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                </tr>
+            `;
+        }
+
+        document.getElementById("amortizationTable").innerHTML = tableHTML;
+
+        // แสดงผลสรุป
+        document.getElementById("summary").innerHTML = `
+            <p><strong>ค่างวดต่อเดือน:</strong> ${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</p>
+            <p><strong>รวมเงินที่ต้องชำระ:</strong> ${(monthlyPayment * months).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</p>
+            <p style="color:red;"><strong>ดอกเบี้ยรวม:</strong> ${totalInterest.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท</p>
+        `;
+    }
+</script>
+
+</body>
+</html>
